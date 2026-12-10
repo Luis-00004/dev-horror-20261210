@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Write one sentence of dev horror to the output path.
+
+Stdlib only. Deterministic: the same bytes on every run.
+"""
+
+import sys
+from pathlib import Path
+
+LINE = "All 4,000 tests passed because they tested the mock, and the mock had returned 'success' ever since the day someone deleted the real service three years ago."
+
+
+def main(argv):
+    out = Path(argv[1]) if len(argv) > 1 else Path("/output/entry.txt")
+    if not LINE or not LINE.strip():
+        raise SystemExit("LINE must not be empty or whitespace-only")
+    if len(LINE) > 200:
+        raise SystemExit("LINE exceeds 200 characters")
+    if "\n" in LINE or "\r" in LINE:
+        raise SystemExit("LINE must not contain a newline")
+    try:
+        LINE.encode("ascii")
+    except UnicodeEncodeError:
+        raise SystemExit("LINE must be plain ASCII")
+    if LINE.count(".") != 1 or not LINE.endswith("."):
+        raise SystemExit("LINE must be exactly one sentence ending with a single period")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(LINE.encode("utf-8"))
+
+
+if __name__ == "__main__":
+    main(sys.argv)
