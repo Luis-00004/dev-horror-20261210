@@ -24,8 +24,20 @@ def main(argv):
         raise SystemExit("LINE must be plain ASCII")
     if LINE.count(".") != 1 or not LINE.endswith("."):
         raise SystemExit("LINE must be exactly one sentence ending with a single period")
+    parts = LINE.split(",")
+    if len(parts) != 3:
+        raise SystemExit("LINE must contain exactly 2 commas")
+    for part in parts:
+        if not part.strip():
+            raise SystemExit("LINE must not contain an empty comma-separated part")
+        try:
+            part.encode("ascii")
+        except UnicodeEncodeError:
+            raise SystemExit("LINE parts must be plain ASCII")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(LINE.encode("utf-8"))
+    if out.read_bytes() != LINE.encode("utf-8"):
+        raise SystemExit("written bytes do not match LINE exactly")
 
 
 if __name__ == "__main__":
