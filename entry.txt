@@ -1,0 +1,1 @@
+All 4,000 tests passed because they tested the mock, and the mock had returned 'success' ever since the day someone deleted the real service three years ago.
